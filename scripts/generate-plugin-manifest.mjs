@@ -92,6 +92,22 @@ function render(source, read, skills) {
     return plugin;
   });
 
+  // Fork only: the Claude app needs kebab-case plugin names, so publish just the
+  // Blender family, scoped to its folder. Its skills import each other's scripts
+  // as siblings, so they stay one plugin.
+  const blender = plugins.find((p) => p.name.endsWith("-expert-tools-blender"));
+  if (blender) {
+    const root = "./skills/dcc/blender";
+    plugins.splice(0, plugins.length, {
+      ...blender,
+      name: "scenario-blender",
+      source: root,
+      skills: blender.skills.map(
+        (dir) => `./${path.posix.relative(root, dir)}`,
+      ),
+    });
+  }
+
   const manifest = {
     name: "scenario-skills",
     owner: { name: "Scenario", url: "https://scenario.com" },
